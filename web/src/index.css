@@ -10,8 +10,6 @@
   --muted: #64748b;
   --accent: #0ea5e9;
   --accent-2: #6366f1;
-  --bubble-mine: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
-  --bubble-theirs: rgb(255 255 255 / 78%);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
 }
@@ -71,18 +69,18 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   min-height: 0;
   overflow: hidden;
   border-right: 1px solid var(--glass-edge);
-  background: rgb(255 255 255 / 42%);
-  backdrop-filter: blur(28px) saturate(1.35);
-  -webkit-backdrop-filter: blur(28px) saturate(1.35);
+  background: rgb(255 255 255 / 50%);
+  backdrop-filter: blur(40px) saturate(1.45);
+  -webkit-backdrop-filter: blur(40px) saturate(1.45);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 55%);
 }
 .newgen-brand-row {
   min-height: 64px;
   flex-shrink: 0;
-  background: rgb(255 255 255 / 28%);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border-bottom: 1px solid rgb(255 255 255 / 35%);
+  background: rgb(255 255 255 / 40%);
+  backdrop-filter: blur(32px);
+  -webkit-backdrop-filter: blur(32px);
+  border-bottom: 1px solid rgb(255 255 255 / 40%);
 }
 .newgen-sidebar-list {
   min-height: 0;
@@ -96,16 +94,16 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   min-width: 0;
   min-height: 0;
   overflow: hidden;
-  background: rgb(255 255 255 / 28%);
-  backdrop-filter: blur(24px) saturate(1.2);
-  -webkit-backdrop-filter: blur(24px) saturate(1.2);
+  background: rgb(255 255 255 / 40%);
+  backdrop-filter: blur(36px) saturate(1.3);
+  -webkit-backdrop-filter: blur(36px) saturate(1.3);
 }
 .newgen-chat-header {
   flex-shrink: 0;
-  background: rgb(255 255 255 / 50%);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
-  border-bottom: 1px solid rgb(255 255 255 / 40%);
+  background: rgb(255 255 255 / 55%);
+  backdrop-filter: blur(32px) saturate(1.35);
+  -webkit-backdrop-filter: blur(32px) saturate(1.35);
+  border-bottom: 1px solid rgb(255 255 255 / 45%);
 }
 .newgen-message-list {
   min-height: 0;
@@ -113,15 +111,15 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   background:
-    radial-gradient(ellipse 80% 50% at 50% 0%, rgb(255 255 255 / 25%), transparent 60%);
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgb(255 255 255 / 30%), transparent 60%);
 }
 .newgen-chat-composer {
   flex-shrink: 0;
-  background: rgb(255 255 255 / 55%);
-  backdrop-filter: blur(22px) saturate(1.3);
-  -webkit-backdrop-filter: blur(22px) saturate(1.3);
+  background: rgb(255 255 255 / 58%);
+  backdrop-filter: blur(32px) saturate(1.35);
+  -webkit-backdrop-filter: blur(32px) saturate(1.35);
   padding-bottom: max(0px, env(safe-area-inset-bottom));
-  border-top: 1px solid rgb(255 255 255 / 45%);
+  border-top: 1px solid rgb(255 255 255 / 50%);
 }
 .newgen-sidebar button, .newgen-chat-panel button { touch-action: manipulation; }
 .newgen-sidebar button:active, .newgen-chat-panel button:active { transform: scale(.98); }
@@ -168,22 +166,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .ng-conv-row {
   margin: 3px 8px;
   border-radius: 18px !important;
-  background: rgb(255 255 255 / 28%);
-  border: 1px solid rgb(255 255 255 / 40%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 32%);
+  border: 1px solid rgb(255 255 255 / 45%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   transition: background .2s ease, box-shadow .2s ease, transform .15s ease;
 }
 .ng-conv-row:hover {
-  background: rgb(255 255 255 / 48%) !important;
-  box-shadow: 0 4px 20px rgb(15 23 42 / 6%);
+  background: rgb(255 255 255 / 55%) !important;
+  box-shadow: 0 4px 20px rgb(15 23 42 / 7%);
 }
 .ng-conv-row[data-active="true"] {
-  background: rgb(255 255 255 / 72%) !important;
-  border-color: rgb(255 255 255 / 80%);
+  background: rgb(255 255 255 / 78%) !important;
+  border-color: rgb(255 255 255 / 85%);
   box-shadow:
-    0 8px 28px rgb(15 23 42 / 8%),
-    inset 0 1px 0 rgb(255 255 255 / 80%);
+    0 8px 28px rgb(15 23 42 / 9%),
+    inset 0 1px 0 rgb(255 255 255 / 85%);
 }
 
 .ng-unread {
@@ -201,11 +199,11 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   border: 1px solid rgb(255 255 255 / 18%);
 }
 .ng-bubble-theirs {
-  background: rgb(255 255 255 / 70%) !important;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  background: rgb(255 255 255 / 72%) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
   box-shadow: 0 4px 16px rgb(15 23 42 / 6%);
-  border: 1px solid rgb(255 255 255 / 60%) !important;
+  border: 1px solid rgb(255 255 255 / 65%) !important;
   color: #1e293b !important;
 }
 
@@ -223,7 +221,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 
 .ng-nav-item { transition: color .2s ease; }
 .ng-nav-item[data-active="true"] .ng-nav-icon {
-  background: rgb(255 255 255 / 70%);
+  background: rgb(255 255 255 / 75%);
   box-shadow: 0 4px 14px rgb(15 23 42 / 8%);
   animation: tab-pop .28s cubic-bezier(.2,.8,.2,1);
 }
@@ -236,36 +234,19 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   place-items: center;
   padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
   background: rgb(15 23 42 / 35%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   animation: fade-up .2s ease both;
 }
 .newgen-dialog-panel {
   max-height: calc(100dvh - 24px);
   overflow: auto;
   animation: scale-in .28s cubic-bezier(.22, 1, .36, 1) both;
-  background: rgb(255 255 255 / 82%) !important;
-  backdrop-filter: blur(28px) saturate(1.3);
-  -webkit-backdrop-filter: blur(28px) saturate(1.3);
+  background: rgb(255 255 255 / 78%) !important;
+  backdrop-filter: blur(40px) saturate(1.35);
+  -webkit-backdrop-filter: blur(40px) saturate(1.35);
   border: 1px solid rgb(255 255 255 / 70%);
   box-shadow: 0 24px 80px rgb(15 23 42 / 18%);
-}
-
-.ng-chip {
-  border-radius: 999px;
-  background: rgb(255 255 255 / 35%);
-  border: 1px solid rgb(255 255 255 / 50%);
-  backdrop-filter: blur(10px);
-  padding: 6px 14px;
-  font-size: 12px;
-  font-weight: 700;
-  color: #64748b;
-  transition: all .2s ease;
-}
-.ng-chip[data-active="true"] {
-  background: rgb(255 255 255 / 85%);
-  color: #0f172a;
-  box-shadow: 0 4px 14px rgb(15 23 42 / 8%);
 }
 
 @media (min-width: 768px) {
@@ -284,9 +265,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
     box-shadow:
       0 1px 0 rgb(255 255 255 / 70%) inset,
       0 30px 90px rgb(15 23 42 / 12%);
-    background: rgb(255 255 255 / 25%);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgb(255 255 255 / 28%);
+    backdrop-filter: blur(28px);
+    -webkit-backdrop-filter: blur(28px);
   }
   .newgen-sidebar {
     flex: 0 0 340px;
