@@ -10,6 +10,7 @@ import { encryptWithConversationKey, decryptWithConversationKey } from '../crypt
 import type { Conversation, Message, Profile } from '../types/database'
 import StoriesHub from '../components/StoriesHub'
 import ProfileEditor from '../components/ProfileEditor'
+import { ensureNotificationPermission, showAppNotification } from '../lib/notify'
 
 type ConvWithMeta = Conversation & {
   members?: { user_id: string; role: string }[]
@@ -51,6 +52,10 @@ export default function ChatAppInner() {
   const [creatingChat, setCreatingChat] = useState(false)
   const [activeTab, setActiveTab] = useState<'chats' | 'requests' | 'profile'>('chats')
   const [privacyCover, setPrivacyCover] = useState(false)
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) return 'unsupported'
+    return Notification.permission
+  })
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const messageRequestVersion = useRef(0)
@@ -79,27 +84,31 @@ export default function ChatAppInner() {
 
   useEffect(() => {
     if (typeof window === 'undefined' || !('Notification' in window)) return
+    setNotifPermission(Notification.permission)
     if (Notification.permission === 'default') {
-      const t = window.setTimeout(() => { void Notification.requestPermission().catch(() => undefined) }, 4000)
+      const t = window.setTimeout(() => {
+        void ensureNotificationPermission().then(setNotifPermission)
+      }, 2500)
       return () => window.clearTimeout(t)
     }
   }, [])
 
-  const notifyNewMessage = useCallback((_title: string, _body: string, conversationId?: string) => {
-    if (typeof window === 'undefined' || !('Notification' in window)) return
-    if (Notification.permission !== 'granted') return
-    if (!document.hidden && conversationId && conversationId === activeIdRef.current) return
-    try {
-      const n = new Notification('CYPHER', {
-        body: 'New message',
-        icon: '/icons/icon-192.png',
-        badge: '/icons/icon-192.png',
-        tag: conversationId ? `chat-${conversationId}` : 'cypher-message',
-        renotify: true,
-      })
-      n.onclick = () => { window.focus(); n.close() }
-    } catch { /* ignore */ }
-  }, [])
+  const notifyNewMessage = useCallback((conversationId?: string, senderId?: string) => {
+    if (senderId && user?.id && senderId === user.id) return
+    const active = activeIdRef.current
+    const viewingThisChat =
+      Boolean(active) &&
+      !document.hidden &&
+      document.hasFocus() &&
+      (!conversationId || conversationId === active)
+    if (viewingThisChat) return
+    void showAppNotification({
+      title: 'CYPHER',
+      body: 'New message',
+      conversationId,
+      tag: conversationId ? `chat-${conversationId}` : `cypher-message-${Date.now()}`,
+    })
+  }, [user?.id])
 
   const lockChat = useCallback(() => {
     messageRequestVersion.current += 1
@@ -184,16 +193,15 @@ export default function ChatAppInner() {
         handlers.messages()
         handlers.conversations()
         const conversationId = typeof payload.conversation_id === 'string' ? payload.conversation_id : ''
+        const senderId = typeof payload.sender_id === 'string' ? payload.sender_id : ''
         if (conversationId && conversationId !== activeIdRef.current) {
           setConversations(previous => previous.map(c =>
             c.id === conversationId
               ? { ...c, unread_count: Number(c.unread_count || 0) + 1, updated_at: new Date().toISOString() }
               : c
           ).sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()))
-          notifyNewMessage('CYPHER', 'New message', conversationId)
-        } else if (document.hidden) {
-          notifyNewMessage('CYPHER', 'New message', conversationId || undefined)
         }
+        notifyNewMessage(conversationId || undefined, senderId || undefined)
       }
     }).subscribe(status => {
       if (status === 'SUBSCRIBED') {
@@ -567,6 +575,29 @@ export default function ChatAppInner() {
           ) : (
             <div className="newgen-sidebar-list px-4 py-3 ng-fade-up">
               <ProfileEditor />
+              {notifPermission !== 'unsupported' && notifPermission !== 'granted' && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    void ensureNotificationPermission().then(permission => {
+                      setNotifPermission(permission)
+                      if (permission === 'granted') {
+                        void showAppNotification({ title: 'CYPHER', body: 'Notifications enabled' })
+                      } else if (permission === 'denied') {
+                        alert('Notifications are blocked. Enable them in phone Settings → Apps → CYPHER / Chrome → Notifications.')
+                      }
+                    })
+                  }}
+                  className="mt-3 w-full rounded-2xl border border-violet-200/80 bg-violet-50/80 py-3 text-sm font-bold text-violet-700 transition hover:bg-violet-100/80"
+                >
+                  Enable message notifications
+                </button>
+              )}
+              {notifPermission === 'granted' && (
+                <p className="mt-3 rounded-2xl border border-emerald-200/70 bg-emerald-50/70 px-3 py-2 text-center text-xs font-semibold text-emerald-700">
+                  Notifications on
+                </p>
+              )}
               <button type="button" onClick={() => void configurePersonalPin()} className="mt-3 w-full rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-700 transition hover:bg-white/60">Set / Change PIN</button>
               <button type="button" onClick={() => void signOutAll()} className="mt-2 w-full rounded-2xl py-3 text-sm font-bold text-rose-600">Sign out all devices</button>
             </div>
