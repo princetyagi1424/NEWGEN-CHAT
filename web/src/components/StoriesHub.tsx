@@ -41,7 +41,7 @@ async function compressStoryImage(file: File): Promise<string> {
 
 function Avatar({ author, size = 'h-14 w-14' }: { author: StoryAuthor; size?: string }) {
   return (
-    <span className={size + ' grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 text-sm font-black text-emerald-700'}>
+    <span className={size + ' grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 text-sm font-black text-sky-700'}>
       {author.avatar_url
         ? <img src={author.avatar_url} alt="" className="h-full w-full object-cover" />
         : (author.display_name || author.username || '?').slice(0, 1).toUpperCase()}
@@ -174,7 +174,7 @@ export default function StoriesHub() {
   }
 
   return (
-    <div className="ng-fade-up shrink-0 border-b border-slate-100/90 bg-gradient-to-b from-white to-slate-50/40 px-3 py-3 sm:px-4">
+    <div className="ng-fade-up shrink-0 border-b border-white/35 bg-white/20 px-3 py-3 backdrop-blur-md sm:px-4">
       <div className="flex items-center gap-3 overflow-x-auto pb-1 scrollbar-none" style={{ scrollbarWidth: 'none' }}>
         <button
           type="button"
@@ -185,12 +185,12 @@ export default function StoriesHub() {
           className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
         >
           <span className="relative">
-            <span className={`grid place-items-center rounded-full p-[2.5px] ${ownGroup ? 'ng-story-ring' : 'bg-slate-200'}`}>
-              <span className="rounded-full bg-white p-[2px]">
+            <span className={`grid place-items-center rounded-full p-[2.5px] ${ownGroup ? 'ng-story-ring' : 'bg-white/40'}`}>
+              <span className="rounded-full bg-white/90 p-[2px]">
                 <Avatar author={selfAuthor} size="h-14 w-14" />
               </span>
             </span>
-            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-emerald-600 text-white shadow-sm shadow-emerald-200">
+            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-sky-500 text-white shadow-sm shadow-sky-200">
               <Plus className="h-3 w-3" strokeWidth={3} />
             </span>
           </span>
@@ -199,7 +199,7 @@ export default function StoriesHub() {
 
         {ownGroup && (
           <button type="button" onClick={() => { setComposerOpen(true); setError('') }} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5" title="Add another story">
-            <span className="grid h-[64px] w-[64px] place-items-center rounded-full border-2 border-dashed border-slate-300 bg-slate-50 text-slate-400 transition hover:border-emerald-300 hover:text-emerald-600">
+            <span className="grid h-[64px] w-[64px] place-items-center rounded-full border-2 border-dashed border-white/60 bg-white/30 text-slate-400 transition hover:border-sky-300 hover:text-sky-600">
               <Plus className="h-6 w-6" />
             </span>
             <span className="w-full truncate text-center text-[11px] font-semibold text-slate-500">Add</span>
@@ -217,7 +217,7 @@ export default function StoriesHub() {
           return (
             <button key={group.id} type="button" onClick={() => openGroup(group.id)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95">
               <span className="ng-story-ring grid place-items-center rounded-full p-[2.5px]">
-                <span className="rounded-full bg-white p-[2px]">
+                <span className="rounded-full bg-white/90 p-[2px]">
                   <Avatar author={group.author} size="h-14 w-14" />
                 </span>
               </span>
@@ -229,29 +229,29 @@ export default function StoriesHub() {
 
       {composerOpen && (
         <div className="newgen-dialog-backdrop z-[110]" onMouseDown={e => { if (e.target === e.currentTarget) resetComposer() }}>
-          <section role="dialog" aria-modal="true" aria-label="Create story" className="newgen-dialog-panel w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl">
+          <section role="dialog" aria-modal="true" aria-label="Create story" className="newgen-dialog-panel w-full max-w-md rounded-3xl p-5">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-black text-slate-900">New story</h2>
-              <button type="button" onClick={resetComposer} className="rounded-full p-2 text-slate-400 hover:bg-slate-100" aria-label="Close"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={resetComposer} className="rounded-full p-2 text-slate-400 hover:bg-white/50" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={e => void publishStory(e)} className="space-y-3">
               {imagePreview ? (
-                <div className="relative overflow-hidden rounded-2xl bg-slate-100">
+                <div className="relative overflow-hidden rounded-2xl bg-white/40">
                   <img src={imagePreview} alt="" className="max-h-56 w-full object-contain" />
                   <button type="button" onClick={() => { setImageDataUrl(null); setImagePreview(null) }} className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white"><X className="h-4 w-4" /></button>
                 </div>
               ) : (
-                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-slate-300 bg-slate-50 py-8 text-slate-500 transition hover:border-emerald-300 hover:bg-emerald-50/40">
+                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-white/60 bg-white/30 py-8 text-slate-500 transition hover:border-sky-300 hover:bg-sky-50/40">
                   <ImagePlus className="h-8 w-8" />
                   <span className="text-sm font-bold">Add a photo</span>
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => void chooseImage(e.target.files?.[0])} />
-              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-emerald-300 focus:bg-white" />
+              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-white/50 bg-white/40 px-4 py-3 text-sm outline-none backdrop-blur focus:border-sky-300 focus:bg-white/70" />
               {error && <p className="text-xs text-rose-600">{error}</p>}
               <div className="flex gap-2">
-                <button type="button" onClick={resetComposer} className="flex-1 rounded-2xl border border-slate-200 py-3 text-sm font-bold text-slate-600">Cancel</button>
-                <button type="submit" disabled={saving} className="flex-1 rounded-2xl bg-emerald-600 py-3 text-sm font-extrabold text-white shadow-lg shadow-emerald-200 disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
+                <button type="button" onClick={resetComposer} className="flex-1 rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-600">Cancel</button>
+                <button type="submit" disabled={saving} className="flex-1 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-sky-200 disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
               </div>
             </form>
           </section>
@@ -259,8 +259,8 @@ export default function StoriesHub() {
       )}
 
       {activeStory && (
-        <div className="newgen-dialog-backdrop z-[110] !bg-slate-950/90" onMouseDown={e => { if (e.target === e.currentTarget) setActiveIndex(null) }}>
-          <section role="dialog" aria-modal="true" aria-label="Story viewer" className="flex h-[min(820px,calc(100dvh-24px))] w-full max-w-[430px] min-h-0 flex-col overflow-hidden rounded-3xl bg-slate-950 text-white shadow-2xl">
+        <div className="newgen-dialog-backdrop z-[110] !bg-slate-950/80" onMouseDown={e => { if (e.target === e.currentTarget) setActiveIndex(null) }}>
+          <section role="dialog" aria-modal="true" aria-label="Story viewer" className="flex h-[min(820px,calc(100dvh-24px))] w-full max-w-[430px] min-h-0 flex-col overflow-hidden rounded-3xl bg-slate-950/90 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
             <div className="shrink-0 p-4 pb-3">
               <div className="mb-3 flex gap-1">
                 {groups.find(g => g.id === activeStory.groupId)?.stories.map((_, i) => (
@@ -281,7 +281,7 @@ export default function StoriesHub() {
                 <button type="button" onClick={() => setActiveIndex(null)} aria-label="Close story" className="rounded-full bg-white/15 p-2 hover:bg-white/25"><X className="h-5 w-5" /></button>
               </div>
             </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-emerald-950 via-slate-950 to-indigo-950 px-4">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-sky-950 via-slate-950 to-indigo-950 px-4">
               {activeStory.media_url
                 ? <img src={activeStory.media_url} alt="Story" className="max-h-full max-w-full object-contain" />
                 : <p className="max-w-sm text-center text-xl font-bold leading-8">{activeStory.caption || 'Story'}</p>}
@@ -297,6 +297,7 @@ export default function StoriesHub() {
           </section>
         </div>
       )}
+   
     </div>
   )
 }
