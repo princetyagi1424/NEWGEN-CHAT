@@ -9,7 +9,7 @@ import {
   triggerInstall,
 } from '../lib/pwaInstall'
 
-const DISMISSED_KEY = 'newgen-chat-pwa-install-dismissed-v3'
+const DISMISSED_KEY = 'cypher-pwa-install-dismissed-v1'
 
 function readDismissed() {
   try {
@@ -58,7 +58,7 @@ function InstallHelpDialog({
               <Smartphone className="h-5 w-5" />
             </span>
             <h2 id="pwa-install-title" className="text-lg font-black text-slate-900">
-              Install NEWGEN
+              Install CYPHER
             </h2>
             {message && <p className="mt-2 text-sm font-medium text-violet-800">{message}</p>}
             <p className="mt-1 text-sm leading-6 text-slate-600">
@@ -76,26 +76,27 @@ function InstallHelpDialog({
 
         {appleDevice && !inAppBrowser && (
           <ol className="space-y-3 text-sm leading-6 text-slate-700">
-            <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-800">1</span><span>Tap <strong>Share</strong> in Safari.</span></li>
-            <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-800">2</span><span>Choose <strong>Add to Home Screen</strong>.</span></li>
-            <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-800">3</span><span>Tap <strong>Add</strong>.</span></li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">1. Tap the <strong>Share</strong> button in Safari.</li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">2. Choose <strong>Add to Home Screen</strong>.</li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">3. Tap <strong>Add</strong> to install CYPHER.</li>
           </ol>
         )}
 
         {!appleDevice && !inAppBrowser && (
           <ol className="space-y-3 text-sm leading-6 text-slate-700">
-            <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-800">1</span><span>Tap the <strong>⋮</strong> menu in Chrome.</span></li>
-            <li className="flex gap-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-violet-100 text-xs font-black text-violet-800">2</span><span>Choose <strong>Install app</strong>.</span></li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">1. Open the browser menu (⋮ or ⋯).</li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">2. Tap <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+            <li className="rounded-2xl bg-slate-50 px-4 py-3">3. Confirm to open CYPHER like a native app.</li>
           </ol>
         )}
 
         {inAppBrowser && (
-          <div className="rounded-2xl bg-amber-50 p-4 text-sm leading-6 text-amber-900">
-            Open in <strong>Chrome</strong> or <strong>Safari</strong>, then tap Install again.
-          </div>
+          <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+            In-app browsers (Instagram, etc.) block install. Open in Chrome or Safari, then install.
+          </p>
         )}
 
-        <button type="button" onClick={onClose} className="mt-5 w-full rounded-xl bg-violet-700 px-4 py-3 text-sm font-extrabold text-white">
+        <button type="button" onClick={onClose} className="mt-5 w-full rounded-2xl bg-slate-900 py-3 text-sm font-extrabold text-white">
           Got it
         </button>
       </section>
@@ -103,33 +104,14 @@ function InstallHelpDialog({
   )
 }
 
-async function runInstall(
-  setHelp: (open: boolean) => void,
-  setHelpMessage: (msg: string) => void,
-  setStatus: (s: string) => void,
-) {
-  const result = await triggerInstall()
-  if (result.ok) {
-    setStatus(
-      result.outcome === 'accepted'
-        ? 'Installing… Open NEWGEN from your home screen when ready.'
-        : 'Install cancelled. Tap Install again anytime.',
-    )
-    return
-  }
-  setHelpMessage(result.message)
-  setHelp(true)
-}
-
-/** Bottom install card shown on browser (hidden in installed PWA). */
 export default function PwaInstallPrompt() {
   const [standalone, setStandalone] = useState(isStandaloneMode)
-  const [dismissed, setDismissed] = useState(readDismissed)
   const [nativeReady, setNativeReady] = useState(canNativeInstall)
+  const [dismissed, setDismissed] = useState(readDismissed)
   const [helpOpen, setHelpOpen] = useState(false)
   const [helpMessage, setHelpMessage] = useState('')
-  const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
+  const [visible, setVisible] = useState(false)
 
   useEffect(() => {
     const sync = () => {
@@ -138,75 +120,68 @@ export default function PwaInstallPrompt() {
     }
     const unsub = subscribeInstallAvailability(sync)
     window.addEventListener('appinstalled', sync)
-    window.addEventListener('focus', sync)
+    const timer = window.setTimeout(() => setVisible(true), 1800)
     sync()
     return () => {
       unsub()
       window.removeEventListener('appinstalled', sync)
-      window.removeEventListener('focus', sync)
+      window.clearTimeout(timer)
     }
   }, [])
 
-  const onInstallClick = useCallback(async () => {
-    if (busy) return
-    setBusy(true)
-    setStatus('')
-    try {
-      await runInstall(setHelpOpen, setHelpMessage, setStatus)
-    } finally {
-      setBusy(false)
-      setNativeReady(canNativeInstall())
-    }
-  }, [busy])
+  const dismiss = useCallback(() => {
+    rememberDismissed()
+    setDismissed(true)
+  }, [])
 
-  if (standalone) return null
-  if (dismissed && !helpOpen) return null
+  if (standalone || dismissed || !visible) return null
 
   const appleDevice = isAppleMobile()
 
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[100] flex justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:p-4">
-        <aside
-          className="pointer-events-auto w-full max-w-lg rounded-2xl border border-violet-200/90 bg-white p-3 shadow-[0_12px_40px_rgba(73,42,125,.22)] sm:p-4"
-          aria-label="Install NEWGEN CHAT"
-        >
-          <div className="flex items-start gap-3">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-orange-400 text-white shadow-md">
+      <div className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] flex justify-center p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <aside className="pointer-events-auto w-full max-w-md rounded-3xl border border-white/60 bg-white/80 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="mb-3 flex items-start gap-3">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 text-white shadow-md">
               <MessageCircle className="h-5 w-5" />
             </span>
             <div className="min-w-0 flex-1">
-              <p className="text-sm font-extrabold text-slate-900">Install the app</p>
-              <p className="mt-0.5 text-xs leading-5 text-slate-600">
+              <p className="text-sm font-extrabold text-slate-900">Install CYPHER</p>
+              <p className="mt-0.5 text-xs leading-5 text-slate-500">
                 {appleDevice
-                  ? 'Add NEWGEN to your Home Screen.'
+                  ? 'Add CYPHER to your Home Screen.'
                   : nativeReady
-                    ? 'Tap below — install starts immediately.'
-                    : 'Tap Install to add NEWGEN to your device.'}
+                    ? 'Install for a full-screen app experience.'
+                    : 'Tap Install to add CYPHER to your device.'}
               </p>
-              {status && (
-                <p className="mt-1 text-xs font-medium text-violet-700" role="status">
-                  {status}
-                </p>
-              )}
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                rememberDismissed()
-                setDismissed(true)
-              }}
-              aria-label="Dismiss"
-              className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100"
-            >
+            <button type="button" onClick={dismiss} aria-label="Dismiss" className="rounded-full p-1.5 text-slate-400 hover:bg-slate-100">
               <X className="h-4 w-4" />
             </button>
           </div>
           <button
             type="button"
             disabled={busy}
-            onClick={() => void onInstallClick()}
-            className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-pink-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-70"
+            onClick={() => {
+              void (async () => {
+                if (busy) return
+                setBusy(true)
+                try {
+                  const result = await triggerInstall()
+                  if (!result.ok) {
+                    setHelpMessage(result.message)
+                    setHelpOpen(true)
+                  } else {
+                    dismiss()
+                  }
+                } finally {
+                  setBusy(false)
+                  setNativeReady(canNativeInstall())
+                }
+              })()
+            }}
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-violet-700 via-fuchsia-600 to-pink-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm disabled:opacity-70"
           >
             <Download className="h-4 w-4" />
             {busy ? 'Opening install…' : appleDevice ? 'Add to Home Screen' : 'Install app now'}
