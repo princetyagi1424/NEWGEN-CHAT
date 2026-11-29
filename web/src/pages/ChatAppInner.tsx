@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { formatDistanceToNow } from 'date-fns'
 import {
-  ArrowLeft, Bell, CircleDot, Lock, LockKeyhole, LogOut, MessageCircle, Search, Send, Users,
-  ShieldCheck, Plus, UserRound, Trash2
+  ArrowLeft, Bell, Lock, LockKeyhole, LogOut, MessageCircle, Search, Send, Users,
+  ShieldCheck, UserRound, Trash2
 } from 'lucide-react'
 import { getAuthToken, useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -85,7 +85,7 @@ export default function ChatAppInner() {
     }
   }, [])
 
-  const notifyNewMessage = useCallback((title: string, body: string, conversationId?: string) => {
+  const notifyNewMessage = useCallback((_title: string, _body: string, conversationId?: string) => {
     if (typeof window === 'undefined' || !('Notification' in window)) return
     if (Notification.permission !== 'granted') return
     if (!document.hidden && conversationId && conversationId === activeIdRef.current) return
@@ -491,8 +491,8 @@ export default function ChatAppInner() {
   return (
     <div className="newgen-app-shell relative w-full overflow-hidden text-slate-900">
       {privacyCover && (
-        <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#0c1222]/95 text-white backdrop-blur-xl" aria-hidden="true">
-          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-500 shadow-2xl ring-1 ring-white/30">
+        <div className="fixed inset-0 z-[99999] flex flex-col items-center justify-center bg-[#120a22]/95 text-white backdrop-blur-xl" aria-hidden="true">
+          <div className="grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 shadow-2xl ring-1 ring-white/30">
             <Lock className="h-7 w-7" />
           </div>
           <p className="mt-5 text-lg font-black tracking-tight">CYPHER</p>
@@ -503,8 +503,8 @@ export default function ChatAppInner() {
         <aside aria-label="Main navigation and conversations" className={`${activeId || showPinSetup ? 'hidden md:flex' : 'flex'} min-w-0 shrink-0 flex-col newgen-sidebar`}>
           <div className="newgen-brand-row flex items-center justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
             <div className="flex items-center gap-3">
-              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-200/60 ring-1 ring-white/40"><MessageCircle className="h-5 w-5"/></div>
-              <div><div className="text-[21px] font-black tracking-tight">CYPHER</div><div className="text-[10px] font-semibold uppercase tracking-[.22em] text-slate-500/80">Private chat</div></div>
+              <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-violet-600 via-fuchsia-500 to-cyan-400 text-white shadow-lg shadow-violet-200/60 ring-1 ring-white/40"><MessageCircle className="h-5 w-5"/></div>
+              <div><div className="text-[21px] font-black tracking-tight">CYPHER</div><div className="text-[9px] font-semibold uppercase tracking-[.16em] text-slate-500/80">Your Privacy. Your Circle.</div></div>
             </div>
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               <button type="button" onClick={() => void createGroup()} className="rounded-xl p-2 text-slate-500 hover:bg-white/40" title="New group"><Users className="h-4 w-4"/></button>
@@ -518,27 +518,27 @@ export default function ChatAppInner() {
               <div className="px-4 pb-3 pt-2 sm:px-5">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"/>
-                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search people or chats" className="w-full rounded-2xl border border-white/50 bg-white/40 py-2.5 pl-10 pr-3 text-sm outline-none backdrop-blur-md transition focus:border-white/80 focus:bg-white/70 focus:ring-4 focus:ring-sky-100/50"/>
+                  <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search people or chats" className="w-full rounded-2xl border border-white/50 bg-white/40 py-2.5 pl-10 pr-3 text-sm outline-none backdrop-blur-md transition focus:border-white/80 focus:bg-white/70 focus:ring-4 focus:ring-violet-100/50"/>
                 </div>
                 {searchResults.length > 0 && (
                   <div className="mt-2 max-h-48 overflow-y-auto rounded-2xl border border-white/50 bg-white/60 shadow-lg backdrop-blur-xl ng-scale-in">
                     {searchResults.map(p => (
                       <button key={p.id} type="button" onClick={() => void (p.is_friend ? startDirectChat(p) : sendConnectionRequest(p))} className="flex w-full items-center justify-between px-3 py-2.5 text-left text-sm hover:bg-white/50">
                         <span className="font-semibold text-slate-800">@{p.username}</span>
-                        <span className="text-xs text-sky-600">{p.is_friend ? 'Chat' : 'Request'}</span>
+                        <span className="text-xs text-violet-600">{p.is_friend ? 'Chat' : 'Request'}</span>
                       </button>
                     ))}
                   </div>
                 )}
               </div>
               <div className="newgen-sidebar-list px-1 py-2">
-                {visibleConversations.length===0 && <div className="px-7 py-12 text-center ng-fade-up"><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-3xl bg-white/50 text-sky-500 shadow-lg backdrop-blur"><MessageCircle className="h-7 w-7"/></div><p className="text-sm font-bold text-slate-700">Your conversations start here</p><p className="mt-1 text-xs leading-5 text-slate-400">Search a username above to connect and start a private chat.</p></div>}
+                {visibleConversations.length===0 && <div className="px-7 py-12 text-center ng-fade-up"><div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-3xl bg-white/50 text-violet-500 shadow-lg backdrop-blur"><MessageCircle className="h-7 w-7"/></div><p className="text-sm font-bold text-slate-700">Your conversations start here</p><p className="mt-1 text-xs leading-5 text-slate-400">Search a username above to connect and start a private chat.</p></div>}
                 {visibleConversations.map(c => {
                   const name=displayName(c)
                   const online=c.otherProfile ? onlineIds.has(c.otherProfile.id) : false
                   const unread = Number(c.unread_count || 0)
                   return <button key={c.id} type="button" onClick={() => openConversation(c.id)} className="ng-conv-row group flex w-full items-center gap-3 px-3 py-3 text-left" data-active={activeId===c.id}>
-                    <span className="relative grid h-[50px] w-[50px] shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-base font-black text-white shadow-md shadow-sky-100">{c.otherProfile?.avatar_url ? <img src={c.otherProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : name.slice(0,1).toUpperCase()}<span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-white text-sky-500"><Lock className="h-3 w-3"/></span>{online && <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-400"/>}</span>
+                    <span className="relative grid h-[50px] w-[50px] shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-base font-black text-white shadow-md shadow-violet-100">{c.otherProfile?.avatar_url ? <img src={c.otherProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : name.slice(0,1).toUpperCase()}<span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-white text-violet-500"><Lock className="h-3 w-3"/></span>{online && <span className="absolute right-0 top-0 h-3 w-3 rounded-full border-2 border-white bg-emerald-400"/>}</span>
                     <span className="min-w-0 flex-1"><span className="flex items-center justify-between gap-2"><span className={`truncate text-sm ${unread>0?'font-extrabold text-slate-900':'font-bold text-slate-800'}`}>{name}</span><span className="flex shrink-0 items-center gap-1.5"><span className="text-[10px] text-slate-400">{c.lastMessage ? formatDistanceToNow(new Date(c.lastMessage.created_at),{addSuffix:false}) : ''}</span>{unread>0 && <span className="ng-unread min-w-[1.25rem] rounded-full px-1.5 py-0.5 text-center text-[10px] font-black text-white">{unread>99?'99+':unread}</span>}</span></span><span className="mt-1 flex items-center gap-1.5 text-xs text-slate-400"><Lock className="h-3 w-3"/><span className="truncate">{unread>0?`${unread} new message${unread===1?'':'s'}`:(c.type==='group'?'Group · locked':'Private message · locked')}</span></span></span>
                   </button>
                 })}
@@ -554,7 +554,7 @@ export default function ChatAppInner() {
                   <div className="mt-2 flex gap-2">
                     {r.direction === 'incoming' ? (
                       <>
-                        <button type="button" onClick={() => void respondToRequest(r, 'accept')} className="rounded-lg bg-sky-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-sky-200">Accept</button>
+                        <button type="button" onClick={() => void respondToRequest(r, 'accept')} className="rounded-lg bg-violet-500 px-3 py-1.5 text-xs font-bold text-white shadow-sm shadow-violet-200">Accept</button>
                         <button type="button" onClick={() => void respondToRequest(r, 'decline')} className="rounded-lg border border-white/50 bg-white/40 px-3 py-1.5 text-xs font-bold text-slate-600">Decline</button>
                       </>
                     ) : (
@@ -582,7 +582,7 @@ export default function ChatAppInner() {
               const active = activeTab === id
               const pending = id === 'requests' && requests.some(r => r.direction === 'incoming' && r.status === 'pending')
               return (
-                <button key={id} type="button" onClick={() => setActiveTab(id)} className={`ng-nav-item relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-bold ${active ? 'text-sky-600' : 'text-slate-400 hover:text-slate-600'}`} data-active={active}>
+                <button key={id} type="button" onClick={() => setActiveTab(id)} className={`ng-nav-item relative flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-2 text-[10px] font-bold ${active ? 'text-violet-600' : 'text-slate-400 hover:text-slate-600'}`} data-active={active}>
                   <span className={`ng-nav-icon relative grid h-7 w-7 place-items-center rounded-xl ${active ? 'bg-white/70' : ''}`}>
                     <Icon className="h-5 w-5" strokeWidth={active ? 2.6 : 2} />
                     {pending && <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />}
@@ -601,26 +601,26 @@ export default function ChatAppInner() {
               <form onSubmit={e => void savePersonalPin(e)} className="mx-auto w-full max-w-md space-y-3 rounded-3xl border border-white/50 bg-white/55 p-6 shadow-lg backdrop-blur-xl ng-scale-in">
                 <h2 className="text-lg font-black text-slate-900">{hasPersonalPin ? 'Change personal PIN' : 'Set personal PIN'}</h2>
                 {loadingPinSettings && <p className="text-xs text-slate-400">Loading…</p>}
-                <input type="password" inputMode="numeric" value={setupPin} onChange={e => setSetupPin(e.target.value.replace(/\D/g, ''))} placeholder="New PIN (4–12 digits)" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-sky-300"/>
-                <input type="password" inputMode="numeric" value={setupPinConfirm} onChange={e => setSetupPinConfirm(e.target.value.replace(/\D/g, ''))} placeholder="Confirm PIN" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-sky-300"/>
+                <input type="password" inputMode="numeric" value={setupPin} onChange={e => setSetupPin(e.target.value.replace(/\D/g, ''))} placeholder="New PIN (4–12 digits)" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-violet-300"/>
+                <input type="password" inputMode="numeric" value={setupPinConfirm} onChange={e => setSetupPinConfirm(e.target.value.replace(/\D/g, ''))} placeholder="Confirm PIN" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-violet-300"/>
                 <p className="text-xs text-slate-400">{setupSecurityQuestion}</p>
-                <input value={setupSecurityAnswer} onChange={e => setSetupSecurityAnswer(e.target.value)} placeholder="Security answer" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-sky-300"/>
-                <input type="password" value={setupCurrentPassword} onChange={e => setSetupCurrentPassword(e.target.value)} placeholder="Or current account password" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-sky-300"/>
+                <input value={setupSecurityAnswer} onChange={e => setSetupSecurityAnswer(e.target.value)} placeholder="Security answer" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-violet-300"/>
+                <input type="password" value={setupCurrentPassword} onChange={e => setSetupCurrentPassword(e.target.value)} placeholder="Or current account password" className="w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none focus:border-violet-300"/>
                 {setupPinError && <p className="text-xs text-rose-600">{setupPinError}</p>}
-                <button type="submit" disabled={savingPin} className="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-sky-200 disabled:opacity-50">{savingPin ? 'Saving…' : 'Save PIN'}</button>
+                <button type="submit" disabled={savingPin} className="cy-btn-primary w-full rounded-2xl py-3 text-sm font-extrabold disabled:opacity-50">{savingPin ? 'Saving…' : 'Save PIN'}</button>
               </form>
             </div>
           ) : !activeConv ? (
             <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto p-5 sm:p-8">
-              <div className="max-w-md text-center ng-fade-up"><div className="ng-scale-in mx-auto mb-6 grid h-24 w-24 place-items-center rounded-[32px] bg-white/50 text-sky-600 shadow-xl shadow-sky-100/40 ring-1 ring-white/60 backdrop-blur-xl"><MessageCircle className="h-10 w-10"/></div><p className="text-xs font-extrabold uppercase tracking-[.24em] text-sky-500">Welcome to your private space</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900">Good conversations.<br/>Better boundaries.</h2><p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-400">Choose a chat to continue, or find someone new.</p></div>
+              <div className="max-w-md text-center ng-fade-up"><div className="ng-scale-in mx-auto mb-6 grid h-24 w-24 place-items-center rounded-[32px] bg-white/50 text-violet-600 shadow-xl shadow-violet-100/40 ring-1 ring-white/60 backdrop-blur-xl"><MessageCircle className="h-10 w-10"/></div><p className="text-xs font-extrabold uppercase tracking-[.24em] text-violet-500">Your Privacy. Your Circle.</p><h2 className="mt-3 text-3xl font-black tracking-tight text-slate-900">Good conversations.<br/>Better boundaries.</h2><p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-400">Choose a chat to continue, or find someone new.</p></div>
             </div>
           ) : (
             <>
               <header className="newgen-chat-header flex min-h-[72px] shrink-0 items-center gap-3 px-3 sm:min-h-[76px] sm:px-5 lg:px-7">
                 <button type="button" onClick={leaveConversation} className="rounded-xl p-2 text-slate-500 hover:bg-white/40 md:hidden" aria-label="Back"><ArrowLeft className="h-5 w-5"/></button>
-                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-lg font-black text-white shadow-md shadow-sky-100">{activeConv.otherProfile?.avatar_url ? <img src={activeConv.otherProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : displayName(activeConv).slice(0,1).toUpperCase()}</span>
+                <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-500 to-fuchsia-500 text-lg font-black text-white shadow-md shadow-violet-100">{activeConv.otherProfile?.avatar_url ? <img src={activeConv.otherProfile.avatar_url} alt="" className="h-full w-full object-cover" /> : displayName(activeConv).slice(0,1).toUpperCase()}</span>
                 <span className="min-w-0 flex-1"><span className="block truncate text-sm font-extrabold text-slate-900">{displayName(activeConv)}</span><span className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-400"><span className={`h-1.5 w-1.5 rounded-full ${activeConv.otherProfile && onlineIds.has(activeConv.otherProfile.id)?'bg-emerald-400':'bg-slate-300'}`}/>{isUnlocked?'Unlocked on this device':activeConv.otherProfile && onlineIds.has(activeConv.otherProfile.id)?'Online':'Private conversation · locked'}</span></span>
-                <button type="button" onClick={()=>isUnlocked?lockChat():setShowPasskeyDialog(true)} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 ${isUnlocked?'bg-white/60 text-sky-700 hover:bg-white/80 backdrop-blur':'bg-gradient-to-r from-sky-500 to-indigo-500 text-white shadow-lg shadow-sky-200/50 hover:brightness-105'}`}>{isUnlocked?<ShieldCheck className="h-4 w-4"/>:<Lock className="h-4 w-4"/>}<span>{isUnlocked?'Lock':'Unlock'}</span></button>
+                <button type="button" onClick={()=>isUnlocked?lockChat():setShowPasskeyDialog(true)} className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold transition sm:px-4 ${isUnlocked?'bg-white/60 text-violet-700 hover:bg-white/80 backdrop-blur':'cy-btn-primary'}`}>{isUnlocked?<ShieldCheck className="h-4 w-4"/>:<Lock className="h-4 w-4"/>}<span>{isUnlocked?'Lock':'Unlock'}</span></button>
                 {(activeConv.type === 'group' && (activeConv.created_by === user?.id || activeConv.members?.some(m => m.user_id === user?.id && m.role === 'owner'))) && (
                   <button type="button" onClick={() => void deleteConversation()} className="inline-flex shrink-0 items-center gap-1.5 rounded-xl px-2.5 py-2.5 text-xs font-extrabold text-rose-600 transition hover:bg-white/40" title="Delete group"><Trash2 className="h-4 w-4"/></button>
                 )}
@@ -633,22 +633,22 @@ export default function ChatAppInner() {
                   <div className="newgen-message-list flex flex-1 flex-col gap-3 overflow-y-auto p-4 sm:p-6">
                     {messages.map(m => (
                       <div key={m.id} className={`flex ${m.sender_id===user?.id?'justify-end':'justify-start'}`}>
-                        <div className={`max-w-[80%] rounded-[22px] px-4 py-3 ${m.sender_id===user?.id?'rounded-br-md bg-sky-100/80 text-sky-900':'rounded-bl-md border border-white/50 bg-white/50 text-slate-500 backdrop-blur'}`}>
+                        <div className={`max-w-[80%] rounded-[22px] px-4 py-3 ${m.sender_id===user?.id?'rounded-br-md bg-violet-100/80 text-violet-900':'rounded-bl-md border border-white/50 bg-white/50 text-slate-500 backdrop-blur'}`}>
                           <div className="text-sm tracking-[.18em]">✦ ✦ ✦ ✦ ✦ ✦</div>
                           <div className="mt-1 text-right text-[10px] text-slate-400">{formatDistanceToNow(new Date(m.created_at),{addSuffix:true})}</div>
                         </div>
                       </div>
                     ))}
-                    {messages.length===0 && <div className="m-auto rounded-3xl border border-white/50 bg-white/50 p-8 text-center shadow-sm backdrop-blur-xl ng-scale-in"><LockKeyhole className="mx-auto h-8 w-8 text-sky-500"/><p className="mt-3 text-sm font-bold text-slate-700">Your private room</p></div>}
+                    {messages.length===0 && <div className="m-auto rounded-3xl border border-white/50 bg-white/50 p-8 text-center shadow-sm backdrop-blur-xl ng-scale-in"><LockKeyhole className="mx-auto h-8 w-8 text-violet-500"/><p className="mt-3 text-sm font-bold text-slate-700">Your private room</p></div>}
                     <div ref={bottomRef}/>
                   </div>
                   <div className="newgen-chat-composer p-3 pb-[max(.85rem,env(safe-area-inset-bottom))] sm:p-4">
                     {showPasskeyDialog ? <form onSubmit={e=>{e.preventDefault();void unlockChat()}} className="mx-auto max-w-lg space-y-2 ng-scale-in">
                       <p className="text-center text-sm font-extrabold text-slate-800">Unlock original messages</p>
-                      <input type="text" inputMode="numeric" autoComplete="off" value={personalPinEntry} onChange={e=>setPersonalPinEntry(e.target.value.replace(/\D/g,''))} placeholder="Your personal PIN (4–12 digits)" className="pin-mask w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur focus:border-sky-300"/>
+                      <input type="text" inputMode="numeric" autoComplete="off" value={personalPinEntry} onChange={e=>setPersonalPinEntry(e.target.value.replace(/\D/g,''))} placeholder="Your personal PIN (4–12 digits)" className="pin-mask w-full rounded-2xl border border-white/50 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur focus:border-violet-300"/>
                       {passkeyError&&<p role="alert" className="text-xs text-rose-600">{passkeyError}</p>}
-                      <div className="flex gap-2"><button type="button" onClick={()=>{setShowPasskeyDialog(false);setPersonalPinEntry('');setPasskeyError('')}} className="flex-1 rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-600">Cancel</button><button type="submit" className="flex-1 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-sky-200/60">Unlock messages</button></div>
-                    </form> : <button type="button" onClick={()=>setShowPasskeyDialog(true)} className="mx-auto flex w-full max-w-lg items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-sky-200/60"><LockKeyhole className="h-4 w-4"/> Enter personal PIN to view messages</button>}
+                      <div className="flex gap-2"><button type="button" onClick={()=>{setShowPasskeyDialog(false);setPersonalPinEntry('');setPasskeyError('')}} className="flex-1 rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-600">Cancel</button><button type="submit" className="cy-btn-primary flex-1 rounded-2xl py-3 text-sm font-extrabold">Unlock messages</button></div>
+                    </form> : <button type="button" onClick={()=>setShowPasskeyDialog(true)} className="cy-btn-primary mx-auto flex w-full max-w-lg items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-extrabold"><LockKeyhole className="h-4 w-4"/> Enter personal PIN to view messages</button>}
                   </div>
                 </>
               ) : (
@@ -670,7 +670,7 @@ export default function ChatAppInner() {
                     <div ref={bottomRef}/>
                   </div>
                   <div className="newgen-chat-composer px-3 py-3 pb-[max(.75rem,env(safe-area-inset-bottom))] sm:px-5 sm:py-4 lg:px-7">
-                    <form className="mx-auto flex max-w-5xl items-center gap-2 rounded-[22px] border border-white/55 bg-white/50 p-2 shadow-sm backdrop-blur-xl transition focus-within:border-white/80 focus-within:bg-white/70 focus-within:ring-4 focus-within:ring-sky-100/50" onSubmit={e=>{e.preventDefault();void sendMessage()}}>
+                    <form className="mx-auto flex max-w-5xl items-center gap-2 rounded-[22px] border border-white/55 bg-white/50 p-2 shadow-sm backdrop-blur-xl transition focus-within:border-white/80 focus-within:bg-white/70 focus-within:ring-4 focus-within:ring-violet-100/50" onSubmit={e=>{e.preventDefault();void sendMessage()}}>
                       <input ref={inputRef} className="min-w-0 flex-1 bg-transparent px-1 py-2 text-sm outline-none placeholder:text-slate-400" placeholder="Write a private message…" value={input} onChange={e=>setInput(e.target.value)} autoFocus enterKeyHint="send" />
                       <button type="submit" disabled={sending||!input.trim()} className="ng-send-btn grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-white disabled:opacity-40 disabled:shadow-none"><Send className="h-4 w-4"/></button>
                     </form>
