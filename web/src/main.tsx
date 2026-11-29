@@ -4,16 +4,42 @@ import './index.css'
 import App from './App.tsx'
 import { initPwaInstallCapture } from './lib/pwaInstall'
 
-// Capture the native installation event before registering the worker or mounting React.
 initPwaInstallCapture()
 
-// Register the PWA worker immediately instead of waiting for window.load.
-if ('serviceWorker' in navigator) {
+function setupServiceWorker() {
+  if (!('serviceWorker' in navigator)) return
+
+  let refreshing = false
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (refreshing) return
+    refreshing = true
+    window.location.reload()
+  })
+
+  navigator.serviceWorker.addEventListener('message', event => {
+    if (event.data?.type === 'CYPHER_SW_UPDATED' && !refreshing) {
+      refreshing = true
+      window.location.reload()
+    }
+  })
+
   void navigator.serviceWorker
     .register('/sw.js', { scope: '/' })
-    .then(registration => registration.update())
+    .then(async registration => {
+      try {
+        await registration.update()
+      } catch {
+        /* ignore */
+      }
+
+      window.setInterval(() => {
+        void registration.update().catch(() => undefined)
+      }, 60_000)
+    })
     .catch(error => console.warn('[CYPHER] SW registration failed:', error))
 }
+
+setupServiceWorker()
 
 class RootErrorBoundary extends Component<
   { children: ReactNode },
