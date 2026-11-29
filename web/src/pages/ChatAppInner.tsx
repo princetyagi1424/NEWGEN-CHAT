@@ -90,11 +90,11 @@ export default function ChatAppInner() {
     if (Notification.permission !== 'granted') return
     if (!document.hidden && conversationId && conversationId === activeIdRef.current) return
     try {
-      const n = new Notification('NEWGEN CHAT', {
+      const n = new Notification('CYPHER', {
         body: 'New message',
         icon: '/icons/icon-192.png',
         badge: '/icons/icon-192.png',
-        tag: conversationId ? `chat-${conversationId}` : 'newgen-message',
+        tag: conversationId ? `chat-${conversationId}` : 'cypher-message',
         renotify: true,
       })
       n.onclick = () => { window.focus(); n.close() }
@@ -190,9 +190,9 @@ export default function ChatAppInner() {
               ? { ...c, unread_count: Number(c.unread_count || 0) + 1, updated_at: new Date().toISOString() }
               : c
           ).sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime()))
-          notifyNewMessage('NEWGEN CHAT', 'New message', conversationId)
+          notifyNewMessage('CYPHER', 'New message', conversationId)
         } else if (document.hidden) {
-          notifyNewMessage('NEWGEN CHAT', 'New message', conversationId || undefined)
+          notifyNewMessage('CYPHER', 'New message', conversationId || undefined)
         }
       }
     }).subscribe(status => {
@@ -245,8 +245,8 @@ export default function ChatAppInner() {
 
   useEffect(() => {
     const total = conversations.reduce((sum, c) => sum + Number(c.unread_count || 0), 0)
-    document.title = total > 0 ? `(${total > 99 ? '99+' : total}) NEWGEN CHAT` : 'NEWGEN CHAT'
-    return () => { document.title = 'NEWGEN CHAT' }
+    document.title = total > 0 ? `(${total > 99 ? '99+' : total}) CYPHER` : 'CYPHER'
+    return () => { document.title = 'CYPHER' }
   }, [conversations])
 
   useEffect(() => {
@@ -495,7 +495,7 @@ export default function ChatAppInner() {
           <div className="grid h-16 w-16 place-items-center rounded-3xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-500 shadow-2xl ring-1 ring-white/30">
             <Lock className="h-7 w-7" />
           </div>
-          <p className="mt-5 text-lg font-black tracking-tight">NEWGEN CHAT</p>
+          <p className="mt-5 text-lg font-black tracking-tight">CYPHER</p>
           <p className="mt-1 text-xs font-semibold uppercase tracking-[.2em] text-white/50">Private · Locked</p>
         </div>
       )}
@@ -504,7 +504,7 @@ export default function ChatAppInner() {
           <div className="newgen-brand-row flex items-center justify-between gap-2 px-4 pb-3 pt-4 sm:px-5">
             <div className="flex items-center gap-3">
               <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-sky-500 via-blue-500 to-indigo-500 text-white shadow-lg shadow-blue-200/60 ring-1 ring-white/40"><MessageCircle className="h-5 w-5"/></div>
-              <div><div className="text-[21px] font-black tracking-tight">NEWGEN</div><div className="text-[10px] font-semibold uppercase tracking-[.22em] text-slate-500/80">Connect privately</div></div>
+              <div><div className="text-[21px] font-black tracking-tight">CYPHER</div><div className="text-[10px] font-semibold uppercase tracking-[.22em] text-slate-500/80">Private chat</div></div>
             </div>
             <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
               <button type="button" onClick={() => void createGroup()} className="rounded-xl p-2 text-slate-500 hover:bg-white/40" title="New group"><Users className="h-4 w-4"/></button>
