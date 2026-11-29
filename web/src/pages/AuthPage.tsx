@@ -60,9 +60,9 @@ export default function AuthPage() {
   return (
     <div className="relative flex h-[100dvh] min-h-0 flex-col overflow-hidden text-slate-900">
       <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-indigo-100 via-sky-50 to-cyan-100" />
-        <div className="absolute -left-20 top-0 h-[360px] w-[360px] rounded-full bg-sky-300/45 blur-3xl" />
-        <div className="absolute -right-16 bottom-0 h-[340px] w-[340px] rounded-full bg-indigo-300/40 blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-br from-violet-100 via-fuchsia-50 to-cyan-100" />
+        <div className="absolute -left-20 top-0 h-[360px] w-[360px] rounded-full bg-violet-400/35 blur-3xl" />
+        <div className="absolute -right-16 bottom-0 h-[340px] w-[340px] rounded-full bg-cyan-300/35 blur-3xl" />
       </div>
 
       <header className="flex shrink-0 items-center justify-between px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
@@ -70,7 +70,7 @@ export default function AuthPage() {
           <ArrowLeft className="h-3.5 w-3.5" /> Back
         </Link>
         <div className="flex items-center gap-2">
-          <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-500 text-white shadow-md ring-1 ring-white/40">
+          <span className="grid h-8 w-8 place-items-center rounded-xl bg-gradient-to-br from-violet-600 to-fuchsia-500 text-white shadow-md ring-1 ring-white/40">
             <MessageCircle className="h-4 w-4" />
           </span>
           <span className="text-sm font-black tracking-tight">CYPHER</span>
@@ -79,8 +79,8 @@ export default function AuthPage() {
 
       <main className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
         <div className="w-full max-w-[400px]">
-          <div className="rounded-[32px] border border-white/60 bg-white/40 p-6 shadow-[0_24px_80px_rgba(15,23,42,0.12)] backdrop-blur-2xl sm:p-7">
-            <div className="mb-1 flex items-center gap-2 text-sky-600">
+          <div className="rounded-[32px] border border-white/60 bg-white/40 p-6 shadow-[0_24px_80px_rgba(76,29,149,0.12)] backdrop-blur-2xl sm:p-7">
+            <div className="mb-1 flex items-center gap-2 text-violet-600">
               <ShieldCheck className="h-4 w-4" />
               <span className="text-[11px] font-bold uppercase tracking-[.16em]">Secure access</span>
             </div>
@@ -104,7 +104,7 @@ export default function AuthPage() {
                   onClick={() => { setMode(id); setError(null); setInfo(null) }}
                   className={`flex-1 rounded-xl py-2 text-xs font-bold transition ${
                     mode === id
-                      ? 'bg-white/90 text-sky-700 shadow-sm'
+                      ? 'bg-white/90 text-violet-700 shadow-sm'
                       : 'text-slate-500 hover:text-slate-700'
                   }`}
                 >
@@ -121,7 +121,7 @@ export default function AuthPage() {
                   onChange={e => setUsername(e.target.value)}
                   autoComplete="username"
                   required
-                  className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-sky-300 focus:bg-white/80 focus:ring-4 focus:ring-sky-100/50"
+                  className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-violet-300 focus:bg-white/80 focus:ring-4 focus:ring-violet-100/50"
                   placeholder="yourname"
                 />
               </div>
@@ -136,7 +136,7 @@ export default function AuthPage() {
                       onChange={e => setPassword(e.target.value)}
                       autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
                       required
-                      className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 pr-12 text-sm outline-none backdrop-blur transition focus:border-sky-300 focus:bg-white/80 focus:ring-4 focus:ring-sky-100/50"
+                      className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 pr-12 text-sm outline-none backdrop-blur transition focus:border-violet-300 focus:bg-white/80 focus:ring-4 focus:ring-violet-100/50"
                       placeholder="••••••••"
                     />
                     <button
@@ -158,7 +158,7 @@ export default function AuthPage() {
                     value={securityAnswer}
                     onChange={e => setSecurityAnswer(e.target.value)}
                     required
-                    className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-sky-300 focus:bg-white/80 focus:ring-4 focus:ring-sky-100/50"
+                    className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-violet-300 focus:bg-white/80 focus:ring-4 focus:ring-violet-100/50"
                     placeholder="Something only you know"
                   />
                 </div>
@@ -172,7 +172,7 @@ export default function AuthPage() {
                     value={newPassword}
                     onChange={e => setNewPassword(e.target.value)}
                     required
-                    className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-sky-300 focus:bg-white/80 focus:ring-4 focus:ring-sky-100/50"
+                    className="w-full rounded-2xl border border-white/55 bg-white/50 px-4 py-3 text-sm outline-none backdrop-blur transition focus:border-violet-300 focus:bg-white/80 focus:ring-4 focus:ring-violet-100/50"
                     placeholder="New password"
                   />
                 </div>
@@ -184,7 +184,7 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={busy || !configured}
-                className="w-full rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3.5 text-sm font-extrabold text-white shadow-lg shadow-sky-200/60 transition hover:brightness-105 disabled:opacity-50"
+                className="cy-btn-primary w-full rounded-2xl py-3.5 text-sm font-extrabold disabled:opacity-50"
               >
                 {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Reset password'}
               </button>
@@ -192,11 +192,11 @@ export default function AuthPage() {
 
             <div className="mt-4 text-center">
               {mode === 'signin' ? (
-                <button type="button" onClick={() => { setMode('recover'); setError(null) }} className="text-xs font-semibold text-slate-500 hover:text-sky-600">
+                <button type="button" onClick={() => { setMode('recover'); setError(null) }} className="text-xs font-semibold text-slate-500 hover:text-violet-600">
                   Forgot password?
                 </button>
               ) : (
-                <button type="button" onClick={() => { setMode('signin'); setError(null); setInfo(null) }} className="text-xs font-semibold text-slate-500 hover:text-sky-600">
+                <button type="button" onClick={() => { setMode('signin'); setError(null); setInfo(null) }} className="text-xs font-semibold text-slate-500 hover:text-violet-600">
                   Back to sign in
                 </button>
               )}
