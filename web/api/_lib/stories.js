@@ -37,7 +37,10 @@ async function signedUrl(db, bucket, path, seconds) {
   if (!path) return null
   if (/^https?:\/\//i.test(path)) return path
   const { data, error } = await db.storage.from(bucket).createSignedUrl(path, seconds)
-  if (error) throw error
+  if (error) {
+    console.error('signedUrl error', bucket, path, error.message || error)
+    return null
+  }
   return data?.signedUrl || null
 }
 
@@ -47,9 +50,14 @@ async function storyAuthor(db, userId, fallbackUsername) {
     .eq('id', userId)
     .maybeSingle()
   if (error) throw error
-  const avatar = author?.avatar_url
-    ? await signedUrl(db, PROFILE_BUCKET, author.avatar_url, 60 * 60 * 12)
-    : null
+  let avatar = null
+  try {
+    avatar = author?.avatar_url
+      ? await signedUrl(db, PROFILE_BUCKET, author.avatar_url, 60 * 60 * 12)
+      : null
+  } catch {
+    avatar = null
+  }
   return {
     id: userId,
     username: author?.username || fallbackUsername || 'unknown',
@@ -63,13 +71,69 @@ function toStory(row, author, mediaUrl) {
   return {
     id: row.id,
     user_id: row.user_id,
-    story_type: row.kind,
+    story_type: row.kind === 'image' ? 'image' : 'text',
     caption: row.caption || '',
     media_url: mediaUrl,
     created_at: row.created_at,
     expires_at: row.expires_at,
     author,
   }
+}
+
+/** Friends + people you already chat with + yourself. */
+async function visibleUserIds(db, userId) {
+  const allowed = new Set([userId])
+
+  try {
+    const { data: friendships, error } = await db.from('friendships')
+      .select('user_low,user_high')
+      .or(`user_low.eq.${userId},user_high.eq.${userId}`)
+    if (!error && friendships) {
+      for (const row of friendships) {
+        allowed.add(row.user_low === userId ? row.user_high : row.user_low)
+      }
+    }
+  } catch (e) {
+    console.error('friendships lookup failed', e?.message || e)
+  }
+
+  try {
+    const { data: myMemberships, error: mErr } = await db.from('conversation_members')
+      .select('conversation_id')
+      .eq('user_id', userId)
+      .limit(200)
+    if (!mErr && myMemberships?.length) {
+      const convIds = [...new Set(myMemberships.map(r => r.conversation_id).filter(Boolean))]
+      if (convIds.length) {
+        const { data: peers, error: pErr } = await db.from('conversation_members')
+          .select('user_id')
+          .in('conversation_id', convIds)
+          .limit(500)
+        if (!pErr && peers) {
+          for (const row of peers) {
+            if (row.user_id) allowed.add(row.user_id)
+          }
+        }
+      }
+    }
+  } catch (e) {
+    console.error('conversation peers lookup failed', e?.message || e)
+  }
+
+  return [...allowed]
+}
+
+function readQuery(req) {
+  const fromReq = req?.query && typeof req.query === 'object' ? { ...req.query } : {}
+  try {
+    const url = new URL(req.url || '/', 'http://localhost')
+    for (const [key, value] of url.searchParams.entries()) {
+      if (fromReq[key] === undefined) fromReq[key] = value
+    }
+  } catch {
+    /* ignore */
+  }
+  return fromReq
 }
 
 export default async function storiesHandler(req, res) {
@@ -82,27 +146,23 @@ export default async function storiesHandler(req, res) {
 
     if (req.method === 'GET') {
       const now = new Date().toISOString()
-      const { data: friendships, error: friendsError } = await db.from('friendships')
-        .select('user_low,user_high')
-        .or('user_low.eq.' + user.id + ',user_high.eq.' + user.id)
-      if (friendsError) throw friendsError
-      const friendIds = (friendships || []).map(row => row.user_low === user.id ? row.user_high : row.user_low)
-      const allowedIds = [...new Set([user.id, ...friendIds])]
+      const allowedIds = await visibleUserIds(db, user.id)
 
-      // Expired rows and private objects are cleaned opportunistically when a
-      // connected user opens stories; visibility is still time-filtered below.
-      const { data: expired, error: expiredError } = await db.from('stories')
-        .select('id,kind,media')
-        .in('user_id', allowedIds)
-        .lte('expires_at', now)
-        .limit(100)
-      if (expiredError) throw expiredError
-      if (expired?.length) {
-        const { error: deleteExpiredError } = await db.from('stories')
-          .delete().in('id', expired.map(row => row.id))
-        if (deleteExpiredError) throw deleteExpiredError
-        const paths = expired.filter(row => row.kind === 'image' && row.media && !/^https?:\/\//i.test(row.media)).map(row => row.media)
-        if (paths.length) await db.storage.from(STORY_BUCKET).remove(paths).catch(() => undefined)
+      try {
+        const { data: expired } = await db.from('stories')
+          .select('id,kind,media')
+          .in('user_id', allowedIds)
+          .lte('expires_at', now)
+          .limit(100)
+        if (expired?.length) {
+          await db.from('stories').delete().in('id', expired.map(row => row.id))
+          const paths = expired
+            .filter(row => row.kind === 'image' && row.media && !/^https?:\/\//i.test(row.media))
+            .map(row => row.media)
+          if (paths.length) await db.storage.from(STORY_BUCKET).remove(paths).catch(() => undefined)
+        }
+      } catch (e) {
+        console.error('expired story cleanup failed', e?.message || e)
       }
 
       const { data: rows, error: storiesError } = await db.from('stories')
@@ -120,27 +180,37 @@ export default async function storiesHandler(req, res) {
           author = await storyAuthor(db, row.user_id, row.user_id === user.id ? user.username : undefined)
           authors.set(row.user_id, author)
         }
-        const mediaUrl = row.kind === 'image' ? await signedUrl(db, STORY_BUCKET, row.media, 60 * 10) : null
+        let mediaUrl = null
+        if (row.kind === 'image' && row.media) {
+          mediaUrl = await signedUrl(db, STORY_BUCKET, row.media, 60 * 60)
+        }
         return toStory(row, author, mediaUrl)
       }))
       return res.status(200).json({ stories })
     }
 
     if (req.method === 'POST') {
-      const caption = typeof req.body?.caption === 'string' ? req.body.caption.normalize('NFKC').trim() : ''
-      if (caption.length > 280) return sendError(res, 400, 'Story text must be 280 characters or fewer')
-      const imageDataUrl = req.body?.imageDataUrl
-      if (!caption && !imageDataUrl) return sendError(res, 400, 'Add a short note or choose a photo')
+      const body = req.body && typeof req.body === 'object' ? req.body : {}
+      const caption = typeof body.caption === 'string' ? body.caption.trim().slice(0, 280) : ''
+      const imageDataUrl = typeof body.imageDataUrl === 'string' ? body.imageDataUrl : ''
+      if (!caption && !imageDataUrl) return sendError(res, 400, 'Add a caption or a photo.')
 
-      let mediaPath = null
       let kind = 'text'
-      if (imageDataUrl !== undefined) {
+      let mediaPath = null
+      if (imageDataUrl) {
         const image = decodeImageDataUrl(imageDataUrl)
-        mediaPath = user.id + '/' + randomUUID() + '.' + image.ext
+        mediaPath = `${user.id}/${randomUUID()}.${image.ext}`
         const { error: uploadError } = await db.storage.from(STORY_BUCKET).upload(mediaPath, image.bytes, {
-          contentType: image.mime, upsert: false, cacheControl: '3600'
+          contentType: image.mime,
+          upsert: false,
+          cacheControl: '3600',
         })
-        if (uploadError) throw uploadError
+        if (uploadError) {
+          if (String(uploadError.message || '').includes('Bucket not found') || uploadError.statusCode === '404') {
+            return sendError(res, 503, 'Stories storage is not ready. Create the newgen-story-media bucket (migration 010).')
+          }
+          throw uploadError
+        }
         kind = 'image'
       }
 
@@ -148,23 +218,29 @@ export default async function storiesHandler(req, res) {
       const { data: story, error: insertError } = await db.from('stories').insert({
         user_id: user.id,
         kind,
-        caption,
+        caption: caption || null,
         media: mediaPath,
         created_at: createdAt.toISOString(),
-        expires_at: new Date(createdAt.getTime() + 24 * 60 * 60 * 1000).toISOString()
+        expires_at: new Date(createdAt.getTime() + 24 * 60 * 60 * 1000).toISOString(),
       }).select('id,user_id,kind,media,caption,bg,created_at,expires_at').single()
 
       if (insertError) {
         if (mediaPath) await db.storage.from(STORY_BUCKET).remove([mediaPath]).catch(() => undefined)
+        if (insertError.code === '42P01' || insertError.code === 'PGRST205') {
+          return sendError(res, 503, 'Stories table is missing. Apply migration 010_profile_stories.sql in Supabase.')
+        }
         throw insertError
       }
       const author = await storyAuthor(db, user.id, user.username)
-      const mediaUrl = mediaPath ? await signedUrl(db, STORY_BUCKET, mediaPath, 60 * 10) : null
+      const mediaUrl = mediaPath ? await signedUrl(db, STORY_BUCKET, mediaPath, 60 * 60) : null
       return res.status(201).json({ story: toStory(story, author, mediaUrl) })
     }
 
-    const storyId = typeof req.body?.id === 'string' ? req.body.id : ''
+    const query = readQuery(req)
+    const body = req.body && typeof req.body === 'object' ? req.body : {}
+    const storyId = (typeof query.id === 'string' && query.id) || (typeof body.id === 'string' && body.id) || ''
     if (!storyId) return sendError(res, 400, 'Story ID is required')
+
     const { data: story, error: findError } = await db.from('stories')
       .select('id,kind,media')
       .eq('id', storyId)
@@ -181,11 +257,13 @@ export default async function storiesHandler(req, res) {
     }
     return res.status(200).json({ deleted: true })
   } catch (error) {
-    if (error instanceof Error && /Story photo|Choose a valid|Image content/.test(error.message)) return sendError(res, 400, error.message)
+    if (error instanceof Error && /Story photo|Choose a valid|Image content|Add a caption/.test(error.message)) {
+      return sendError(res, 400, error.message)
+    }
     if (error?.message?.includes('Bucket not found') || error?.code === '42P01' || error?.code === 'PGRST205') {
       return sendError(res, 503, 'Stories are not initialized yet. Apply migration 010_profile_stories.sql in Supabase.')
     }
-    console.error('Stories API error:', error?.code || error?.name || 'story_request_failed')
+    console.error('Stories API error:', error?.message || error?.code || error?.name || 'story_request_failed')
     return sendError(res, 500, 'Could not process stories')
   }
 }
