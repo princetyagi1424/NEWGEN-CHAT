@@ -329,7 +329,7 @@ export default function StoriesHub() {
             <div className="flex shrink-0 items-center justify-between border-t border-white/10 px-4 py-3">
               <button type="button" onClick={() => setActiveIndex(i => i === null ? null : Math.max(0, i - 1))} disabled={activeIndex === 0} className="rounded-full bg-white/15 p-3 disabled:opacity-30"><ChevronLeft className="h-5 w-5" /></button>
               <span className="text-xs font-semibold text-white/65">{(activeIndex || 0) + 1} / {flatStories.length}</span>
-              <button type="button" onClick={() => setActiveIndex(i => i === null ? null : Math.min(flatStories.length - 1, i + 1))} disabled={activeIndex === flatStories.length - 1} className="rounded--full/15 p-3 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
+              <button type="button" onClick={() => setActiveIndex(i => i === null ? null : Math.min(flatStories.length - 1, i + 1))} disabled={activeIndex === flatStories.length - 1} className="rounded-full bg-white/15 p-3 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
             </div>
           </section>
         </div>,
