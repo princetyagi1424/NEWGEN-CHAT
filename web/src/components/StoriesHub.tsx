@@ -17,9 +17,9 @@ type Story = {
 
 async function compressStoryImage(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Choose an image file.')
-  if (file.size > 10 * 1024 * 1024) throw new Error('Choose an image smaller than 10 MB.')
+  if (file.size > 12 * 1024 * 1024) throw new Error('Choose an image smaller than 12 MB.')
   const bitmap = await createImageBitmap(file)
-  const scale = Math.min(1, 1440 / Math.max(bitmap.width, bitmap.height))
+  const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height))
   const canvas = document.createElement('canvas')
   canvas.width = Math.max(1, Math.round(bitmap.width * scale))
   canvas.height = Math.max(1, Math.round(bitmap.height * scale))
@@ -27,21 +27,34 @@ async function compressStoryImage(file: File): Promise<string> {
   if (!context) throw new Error('Your browser could not process this image.')
   context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
   bitmap.close()
-  const blob = await new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(value => value ? resolve(value) : reject(new Error('Could not compress image')), 'image/webp', 0.8)
-  })
-  if (blob.size > 2 * 1024 * 1024) throw new Error('Image is still too large. Choose a smaller image.')
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read image'))
-    reader.onerror = () => reject(new Error('Could not read image'))
-    reader.readAsDataURL(blob)
-  })
+
+  async function toDataUrl(type: string, quality: number) {
+    const blob = await new Promise<Blob>((resolve, reject) => {
+      canvas.toBlob(value => (value ? resolve(value) : reject(new Error('Could not compress image'))), type, quality)
+    })
+    if (blob.size > 2 * 1024 * 1024) throw new Error('too-large')
+    return new Promise<string>((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => (typeof reader.result === 'string' ? resolve(reader.result) : reject(new Error('Could not read image')))
+      reader.onerror = () => reject(new Error('Could not read image'))
+      reader.readAsDataURL(blob)
+    })
+  }
+
+  try {
+    return await toDataUrl('image/webp', 0.78)
+  } catch {
+    try {
+      return await toDataUrl('image/jpeg', 0.82)
+    } catch {
+      throw new Error('Image is still too large. Choose a smaller photo.')
+    }
+  }
 }
 
 function Avatar({ author, size = 'h-14 w-14' }: { author: StoryAuthor; size?: string }) {
   return (
-    <span className={size + ' grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-sky-100 to-indigo-100 text-sm font-black text-sky-700'}>
+    <span className={size + ' grid shrink-0 place-items-center overflow-hidden rounded-full bg-gradient-to-br from-violet-100 to-fuchsia-100 text-sm font-black text-violet-700'}>
       {author.avatar_url
         ? <img src={author.avatar_url} alt="" className="h-full w-full object-cover" />
         : (author.display_name || author.username || '?').slice(0, 1).toUpperCase()}
@@ -62,12 +75,17 @@ export default function StoriesHub() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const apiRequest = useCallback(async (method: 'GET' | 'POST' | 'DELETE', body?: unknown) => {
+  const apiRequest = useCallback(async (method: 'GET' | 'POST' | 'DELETE', body?: unknown, query?: string) => {
     const token = getAuthToken()
     if (!token) throw new Error('Please sign in again.')
-    const response = await fetch('/api/me?resource=stories', {
+    const path = query ? `/api/stories?${query}` : '/api/stories'
+    const response = await fetch(path, {
       method,
-      headers: { Authorization: 'Bearer ' + token, Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
+      headers: {
+        Authorization: 'Bearer ' + token,
+        Accept: 'application/json',
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: 'no-store',
     })
@@ -84,6 +102,7 @@ export default function StoriesHub() {
       setError('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load stories.')
+      setStories([])
     } finally {
       setLoading(false)
     }
@@ -91,15 +110,25 @@ export default function StoriesHub() {
 
   useEffect(() => { void loadStories() }, [loadStories])
 
+  useEffect(() => {
+    const timer = window.setInterval(() => { void loadStories() }, 45000)
+    return () => window.clearInterval(timer)
+  }, [loadStories])
+
   const groups = useMemo(() => {
     const map = new Map<string, { author: StoryAuthor; stories: Story[] }>()
     for (const story of stories) {
+      if (!story?.user_id || !story.author) continue
       const current = map.get(story.user_id) || { author: story.author, stories: [] }
       current.stories.push(story)
       map.set(story.user_id, current)
     }
     return Array.from(map.entries()).map(([id, value]) => ({ id, ...value }))
-      .sort((a, b) => a.id === user?.id ? -1 : b.id === user?.id ? 1 : new Date(b.stories[0].created_at).getTime() - new Date(a.stories[0].created_at).getTime())
+      .sort((a, b) => {
+        if (a.id === user?.id) return -1
+        if (b.id === user?.id) return 1
+        return new Date(b.stories[0].created_at).getTime() - new Date(a.stories[0].created_at).getTime()
+      })
   }, [stories, user?.id])
 
   const otherGroups = useMemo(() => groups.filter(g => g.id !== user?.id), [groups, user?.id])
@@ -125,11 +154,17 @@ export default function StoriesHub() {
 
   async function publishStory(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (!caption.trim() && !imageDataUrl) { setError('Add a short note or choose a photo.'); return }
+    if (!caption.trim() && !imageDataUrl) {
+      setError('Add a short note or choose a photo.')
+      return
+    }
     setSaving(true)
     setError('')
     try {
-      await apiRequest('POST', { caption: caption.trim(), ...(imageDataUrl ? { imageDataUrl } : {}) })
+      await apiRequest('POST', {
+        caption: caption.trim(),
+        ...(imageDataUrl ? { imageDataUrl } : {}),
+      })
       setCaption('')
       setImageDataUrl(null)
       setImagePreview(null)
@@ -145,7 +180,7 @@ export default function StoriesHub() {
   async function deleteStory(story: Story) {
     if (!window.confirm('Delete this story?')) return
     try {
-      await apiRequest('DELETE', { id: story.id })
+      await apiRequest('DELETE', undefined, `id=${encodeURIComponent(story.id)}`)
       setActiveIndex(null)
       await loadStories()
     } catch (e) {
@@ -180,43 +215,53 @@ export default function StoriesHub() {
           type="button"
           onClick={() => {
             if (ownGroup) openGroup(ownGroup.id)
-            else { setComposerOpen(true); setError('') }
+            else {
+              setComposerOpen(true)
+              setError('')
+            }
           }}
           className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
         >
           <span className="relative">
-            <span className={`grid place-items-center rounded-full p-[2.5px] ${ownGroup ? 'ng-story-ring' : 'bg-white/40'}`}>
+            <span className={`grid place-items-center rounded-full p-[2.5px] ${ownGroup ? 'ng-story-ring' : 'bg-white/50'}`}>
               <span className="rounded-full bg-white/90 p-[2px]">
                 <Avatar author={selfAuthor} size="h-14 w-14" />
               </span>
             </span>
-            <span className="absolute -bottom-0.5 -right-0.5 grid h-5 w-5 place-items-center rounded-full border-2 border-white bg-sky-500 text-white shadow-sm shadow-sky-200">
-              <Plus className="h-3 w-3" strokeWidth={3} />
-            </span>
           </span>
-          <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">Your story</span>
+          <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">
+            {ownGroup ? 'Your story' : 'Add story'}
+          </span>
         </button>
 
-        {ownGroup && (
-          <button type="button" onClick={() => { setComposerOpen(true); setError('') }} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5" title="Add another story">
-            <span className="grid h-[64px] w-[64px] place-items-center rounded-full border-2 border-dashed border-white/60 bg-white/30 text-slate-400 transition hover:border-sky-300 hover:text-sky-600">
-              <Plus className="h-6 w-6" />
-            </span>
-            <span className="w-full truncate text-center text-[11px] font-semibold text-slate-500">Add</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={() => { setComposerOpen(true); setError('') }}
+          className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
+          title="Add story"
+        >
+          <span className="grid h-[60px] w-[60px] place-items-center rounded-full border border-dashed border-violet-300/80 bg-white/40 text-violet-600">
+            <Plus className="h-6 w-6" strokeWidth={2.5} />
+          </span>
+          <span className="w-full truncate text-center text-[11px] font-semibold text-slate-700">New</span>
+        </button>
 
-        {loading && (
-          <div className="flex items-center gap-2 px-2 text-xs text-slate-400">
+        {loading && stories.length === 0 && (
+          <div className="flex items-center gap-2 px-2 text-xs font-semibold text-slate-400">
             <LoaderCircle className="h-4 w-4 animate-spin" /> Loading…
           </div>
         )}
 
-        {!loading && otherGroups.map(group => {
-          const label = group.author.display_name || group.author.username || 'User'
+        {otherGroups.map(group => {
+          const label = group.author.display_name || group.author.username
           return (
-            <button key={group.id} type="button" onClick={() => openGroup(group.id)} className="flex w-[72px] shrink-0 flex-col items-center gap-1.5 transition active:scale-95">
-              <span className="ng-story-ring grid place-items-center rounded-full p-[2.5px]">
+            <button
+              key={group.id}
+              type="button"
+              onClick={() => openGroup(group.id)}
+              className="flex w-[72px] shrink-0 flex-col items-center gap-1.5"
+            >
+              <span className="grid place-items-center rounded-full p-[2.5px] ng-story-ring">
                 <span className="rounded-full bg-white/90 p-[2px]">
                   <Avatar author={group.author} size="h-14 w-14" />
                 </span>
@@ -226,6 +271,12 @@ export default function StoriesHub() {
           )
         })}
       </div>
+
+      {error && !composerOpen && (
+        <p className="mt-2 rounded-xl border border-rose-200/70 bg-rose-50/80 px-3 py-2 text-[11px] font-medium text-rose-700">
+          {error}
+        </p>
+      )}
 
       {composerOpen && (
         <div className="newgen-dialog-backdrop z-[110]" onMouseDown={e => { if (e.target === e.currentTarget) resetComposer() }}>
@@ -241,17 +292,17 @@ export default function StoriesHub() {
                   <button type="button" onClick={() => { setImageDataUrl(null); setImagePreview(null) }} className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white"><X className="h-4 w-4" /></button>
                 </div>
               ) : (
-                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-white/60 bg-white/30 py-8 text-slate-500 transition hover:border-sky-300 hover:bg-sky-50/40">
+                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-white/60 bg-white/30 py-8 text-slate-500 transition hover:border-violet-300 hover:bg-violet-50/40">
                   <ImagePlus className="h-8 w-8" />
                   <span className="text-sm font-bold">Add a photo</span>
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => void chooseImage(e.target.files?.[0])} />
-              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-white/50 bg-white/40 px-4 py-3 text-sm outline-none backdrop-blur focus:border-sky-300 focus:bg-white/70" />
+              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-white/50 bg-white/40 px-4 py-3 text-sm outline-none backdrop-blur focus:border-violet-300 focus:bg-white/70" />
               {error && <p className="text-xs text-rose-600">{error}</p>}
               <div className="flex gap-2">
                 <button type="button" onClick={resetComposer} className="flex-1 rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-600">Cancel</button>
-                <button type="submit" disabled={saving} className="flex-1 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-sky-200 disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
+                <button type="submit" disabled={saving} className="cy-btn-primary flex-1 rounded-2xl py-3 text-sm font-extrabold disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
               </div>
             </form>
           </section>
@@ -281,7 +332,7 @@ export default function StoriesHub() {
                 <button type="button" onClick={() => setActiveIndex(null)} aria-label="Close story" className="rounded-full bg-white/15 p-2 hover:bg-white/25"><X className="h-5 w-5" /></button>
               </div>
             </div>
-            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-sky-950 via-slate-950 to-indigo-950 px-4">
+            <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-gradient-to-br from-violet-950 via-slate-950 to-fuchsia-950 px-4">
               {activeStory.media_url
                 ? <img src={activeStory.media_url} alt="Story" className="max-h-full max-w-full object-contain" />
                 : <p className="max-w-sm text-center text-xl font-bold leading-8">{activeStory.caption || 'Story'}</p>}
@@ -297,7 +348,6 @@ export default function StoriesHub() {
           </section>
         </div>
       )}
-   
     </div>
   )
 }
