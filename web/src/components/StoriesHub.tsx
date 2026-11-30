@@ -75,11 +75,12 @@ export default function StoriesHub() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  const apiRequest = useCallback(async (method: 'GET' | 'POST' | 'DELETE', body?: unknown, query?: string) => {
+  // Use /api/me?resource=stories to avoid an extra Vercel serverless function
+  // (Hobby plan limit = 12 functions).
+  const apiRequest = useCallback(async (method: 'GET' | 'POST' | 'DELETE', body?: unknown) => {
     const token = getAuthToken()
     if (!token) throw new Error('Please sign in again.')
-    const path = query ? `/api/stories?${query}` : '/api/stories'
-    const response = await fetch(path, {
+    const response = await fetch('/api/me?resource=stories', {
       method,
       headers: {
         Authorization: 'Bearer ' + token,
@@ -180,7 +181,7 @@ export default function StoriesHub() {
   async function deleteStory(story: Story) {
     if (!window.confirm('Delete this story?')) return
     try {
-      await apiRequest('DELETE', undefined, `id=${encodeURIComponent(story.id)}`)
+      await apiRequest('DELETE', { id: story.id })
       setActiveIndex(null)
       await loadStories()
     } catch (e) {
