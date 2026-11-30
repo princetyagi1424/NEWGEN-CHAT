@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { formatDistanceToNow } from 'date-fns'
 import { ChevronLeft, ChevronRight, ImagePlus, LoaderCircle, Plus, X } from 'lucide-react'
 import { getAuthToken, useAuth } from '../lib/auth'
@@ -75,8 +76,6 @@ export default function StoriesHub() {
   const [activeIndex, setActiveIndex] = useState<number | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
-  // Use /api/me?resource=stories to avoid an extra Vercel serverless function
-  // (Hobby plan limit = 12 functions).
   const apiRequest = useCallback(async (method: 'GET' | 'POST' | 'DELETE', body?: unknown) => {
     const token = getAuthToken()
     if (!token) throw new Error('Please sign in again.')
@@ -279,40 +278,61 @@ export default function StoriesHub() {
         </p>
       )}
 
-      {composerOpen && (
-        <div className="newgen-dialog-backdrop z-[110]" onMouseDown={e => { if (e.target === e.currentTarget) resetComposer() }}>
-          <section role="dialog" aria-modal="true" aria-label="Create story" className="newgen-dialog-panel w-full max-w-md rounded-3xl p-5">
+      {composerOpen && createPortal(
+        <div
+          className="fixed inset-0 z-[99999] flex items-end justify-center bg-slate-950/55 p-3 backdrop-blur-md sm:items-center sm:p-4"
+          style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
+          onMouseDown={e => { if (e.target === e.currentTarget) resetComposer() }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Create story"
+            className="w-full max-w-md rounded-[28px] border border-white/70 bg-white p-5 shadow-2xl"
+            onMouseDown={e => e.stopPropagation()}
+          >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-black text-slate-900">New story</h2>
-              <button type="button" onClick={resetComposer} className="rounded-full p-2 text-slate-400 hover:bg-white/50" aria-label="Close"><X className="h-5 w-5" /></button>
+              <button type="button" onClick={resetComposer} className="rounded-full p-2 text-slate-400 hover:bg-slate-100" aria-label="Close"><X className="h-5 w-5" /></button>
             </div>
             <form onSubmit={e => void publishStory(e)} className="space-y-3">
               {imagePreview ? (
-                <div className="relative overflow-hidden rounded-2xl bg-white/40">
+                <div className="relative overflow-hidden rounded-2xl bg-slate-50">
                   <img src={imagePreview} alt="" className="max-h-56 w-full object-contain" />
                   <button type="button" onClick={() => { setImageDataUrl(null); setImagePreview(null) }} className="absolute right-2 top-2 rounded-full bg-black/50 p-1.5 text-white"><X className="h-4 w-4" /></button>
                 </div>
               ) : (
-                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-white/60 bg-white/30 py-8 text-slate-500 transition hover:border-violet-300 hover:bg-violet-50/40">
-                  <ImagePlus className="h-8 w-8" />
+                <button type="button" onClick={() => fileRef.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-2xl border border-dashed border-violet-200 bg-violet-50/50 py-8 text-slate-500 transition hover:border-violet-400 hover:bg-violet-50">
+                  <ImagePlus className="h-8 w-8 text-violet-500" />
                   <span className="text-sm font-bold">Add a photo</span>
                 </button>
               )}
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={e => void chooseImage(e.target.files?.[0])} />
-              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-white/50 bg-white/40 px-4 py-3 text-sm outline-none backdrop-blur focus:border-violet-300 focus:bg-white/70" />
-              {error && <p className="text-xs text-rose-600">{error}</p>}
-              <div className="flex gap-2">
-                <button type="button" onClick={resetComposer} className="flex-1 rounded-2xl border border-white/50 bg-white/40 py-3 text-sm font-bold text-slate-600">Cancel</button>
-                <button type="submit" disabled={saving} className="cy-btn-primary flex-1 rounded-2xl py-3 text-sm font-extrabold disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
+              <textarea value={caption} onChange={e => setCaption(e.target.value)} placeholder="Write a caption…" rows={3} className="w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm outline-none focus:border-violet-400 focus:bg-white focus:ring-4 focus:ring-violet-100" />
+              {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
+              <div className="flex gap-2 pt-1">
+                <button type="button" onClick={resetComposer} className="flex-1 rounded-2xl border border-slate-200 bg-white py-3 text-sm font-bold text-slate-600 hover:bg-slate-50">Cancel</button>
+                <button type="submit" disabled={saving} className="flex-1 rounded-2xl bg-gradient-to-r from-violet-600 to-fuchsia-500 py-3 text-sm font-extrabold text-white shadow-lg shadow-violet-200 disabled:opacity-50">{saving ? 'Posting…' : 'Share'}</button>
               </div>
             </form>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
 
-      {activeStory && (
-        <div className="newgen-dialog-backdrop z-[110] !bg-slate-950/80" onMouseDown={e => { if (e.target === e.currentTarget) setActiveIndex(null) }}>
-          <section role="dialog" aria-modal="true" aria-label="Story viewer" className="flex h-[min(820px,calc(100dvh-24px))] w-full max-w-[430px] min-h-0 flex-col overflow-hidden rounded-3xl bg-slate-950/90 text-white shadow-2xl ring-1 ring-white/10 backdrop-blur-xl">
+      {activeStory && createPortal(
+        <div
+          className="fixed inset-0 z-[99999] flex items-center justify-center bg-slate-950/85 p-3 backdrop-blur-md"
+          style={{ paddingBottom: 'max(12px, env(safe-area-inset-bottom))' }}
+          onMouseDown={e => { if (e.target === e.currentTarget) setActiveIndex(null) }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-label="Story viewer"
+            className="flex h-[min(820px,calc(100dvh-24px))] w-full max-w-[430px] min-h-0 flex-col overflow-hidden rounded-3xl bg-slate-950 text-white shadow-2xl ring-1 ring-white/10"
+            onMouseDown={e => e.stopPropagation()}
+          >
             <div className="shrink-0 p-4 pb-3">
               <div className="mb-3 flex gap-1">
                 {groups.find(g => g.id === activeStory.groupId)?.stories.map((_, i) => (
@@ -347,7 +367,8 @@ export default function StoriesHub() {
               <button type="button" onClick={() => setActiveIndex(index => index === null ? null : Math.min(flatStories.length - 1, index + 1))} disabled={activeIndex === flatStories.length - 1} aria-label="Next story" className="rounded-full bg-white/15 p-3 hover:bg-white/25 disabled:opacity-30"><ChevronRight className="h-5 w-5" /></button>
             </div>
           </section>
-        </div>
+        </div>,
+        document.body,
       )}
     </div>
   )
