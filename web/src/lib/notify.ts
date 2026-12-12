@@ -37,10 +37,7 @@ export async function showAppNotification(options: NotifyOptions = {}): Promise<
         icon,
         badge: icon,
         tag,
-        renotify: true,
         data,
-        // @ts-expect-error vibrate is supported on many mobile browsers
-        vibrate: [120, 60, 120],
       })
       try {
         navigator.vibrate?.([120, 60, 120])
@@ -59,7 +56,6 @@ export async function showAppNotification(options: NotifyOptions = {}): Promise<
       icon,
       badge: icon,
       tag,
-      renotify: true,
       data,
     })
     n.onclick = () => {
