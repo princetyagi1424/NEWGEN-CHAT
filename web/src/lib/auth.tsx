@@ -31,17 +31,9 @@ const USER_KEY = 'newgen_user'
 
 function storageGet(key: string): string | null {
   try {
-    // Prefer localStorage so login survives app close / PWA reinstall.
-    const fromLocal = localStorage.getItem(key)
-    if (fromLocal) return fromLocal
-    // One-time migration from older tab-scoped sessions
-    const fromSession = sessionStorage.getItem(key)
-    if (fromSession) {
-      localStorage.setItem(key, fromSession)
-      sessionStorage.removeItem(key)
-      return fromSession
-    }
-    return null
+    // Bearer tokens remain tab-scoped; only non-secret user metadata persists.
+    if (key === TOKEN_KEY) return sessionStorage.getItem(TOKEN_KEY)
+    return localStorage.getItem(key)
   } catch {
     return null
   }
@@ -49,9 +41,12 @@ function storageGet(key: string): string | null {
 
 function storageSet(key: string, value: string) {
   try {
+    if (key === TOKEN_KEY) {
+      sessionStorage.setItem(TOKEN_KEY, value)
+      localStorage.removeItem(TOKEN_KEY)
+      return
+    }
     localStorage.setItem(key, value)
-    // Clear any leftover session copy so only one source of truth remains
-    sessionStorage.removeItem(key)
   } catch {
     /* private mode / quota — ignore */
   }
