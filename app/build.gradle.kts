@@ -5,10 +5,19 @@ plugins {
     alias(libs.plugins.google.services) apply false
 }
 
+// Keep local Android Studio builds usable without requiring a hidden Gradle
+// property. CI/release builds can still override this with NEWGEN_API_BASE_URL.
+val defaultNewgenApiBaseUrl = "https://newgen-chat-sigma.vercel.app"
 val newgenApiBaseUrl = providers.gradleProperty("NEWGEN_API_BASE_URL")
     .orElse(providers.environmentVariable("NEWGEN_API_BASE_URL"))
-    .orElse("")
+    .orElse(defaultNewgenApiBaseUrl)
     .get()
+    .trim()
+    .trimEnd('/')
+
+require(newgenApiBaseUrl.startsWith("https://")) {
+    "NEWGEN_API_BASE_URL must be an HTTPS URL."
+}
 
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
