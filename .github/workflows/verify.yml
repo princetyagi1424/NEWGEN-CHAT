@@ -18,12 +18,12 @@ jobs:
       - name: Install dependencies
         working-directory: backend
         run: npm ci --no-audit --no-fund
-      - name: Audit backend dependencies
-        working-directory: backend
-        run: npm audit --audit-level=high
       - name: Run tests
         working-directory: backend
         run: npm test
+      - name: Audit backend dependencies
+        working-directory: backend
+        run: npm audit --audit-level=high
 
   android-debug-build:
     runs-on: ubuntu-latest
