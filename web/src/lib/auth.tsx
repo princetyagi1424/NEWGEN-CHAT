@@ -54,6 +54,11 @@ function storageSet(key: string, value: string) {
 
 function storageRemove(key: string) {
   try {
+    if (key === TOKEN_KEY) {
+      sessionStorage.removeItem(TOKEN_KEY)
+      localStorage.removeItem(TOKEN_KEY)
+      return
+    }
     localStorage.removeItem(key)
     sessionStorage.removeItem(key)
   } catch {
